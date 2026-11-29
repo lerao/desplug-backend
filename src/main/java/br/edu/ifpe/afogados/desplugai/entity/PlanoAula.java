@@ -84,4 +84,7 @@ public class PlanoAula {
     @Column(nullable = true)
     private Timestamp dataAtualizacao;
 
+    @Column(nullable = true)
+    private String chaveArmazenamentoPdf;
+
 }

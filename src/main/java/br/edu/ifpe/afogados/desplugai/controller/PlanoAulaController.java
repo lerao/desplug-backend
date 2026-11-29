@@ -15,18 +15,22 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/plano-aula")
@@ -345,5 +349,16 @@ public class PlanoAulaController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(contextoAdaptacaoIAService.gerarAdaptacaoIA(idPlanoBase, adaptacaoPlanoInput, idUsuario));
+    }
+
+    @GetMapping("/{id}/download")
+    public ResponseEntity<Map<String, Object>> gerarDownload(@PathVariable Long id) {
+        Map<String, Object> retorno = new HashMap<>();
+        retorno.put("idPlano", id);
+        retorno.put("urlDownload", planoAulaService.gerarDownload(id));
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(retorno);
     }
 }
