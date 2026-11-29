@@ -1,0 +1,196 @@
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
+<jasperReport name="PlanoDeAula" language="groovy" pageWidth="595" pageHeight="842" columnWidth="515" leftMargin="40" rightMargin="40" topMargin="16" bottomMargin="24" uuid="09d5238b-f29c-4e76-b6df-9df492fccc04">
+	<parameter name="LOGO_DESPLUGAI" class="java.io.InputStream"/>
+	<field name="nomeProfessor" class="java.lang.String"/>
+	<field name="dataPlano" class="java.lang.String"/>
+	<field name="duracao" class="java.lang.String"/>
+	<field name="componentesCurriculares" class="java.lang.String"/>
+	<field name="anosIndicados" class="java.lang.String"/>
+	<field name="habilidadeBncc" class="java.util.List"/>
+	<field name="tituloPlano" class="java.lang.String"/>
+	<field name="resumoPlano" class="java.lang.String"/>
+	<field name="metodologia" class="java.lang.String"/>
+	<field name="criteriosAvaliacao" class="java.lang.String"/>
+	<field name="materiaisNecessarios" class="java.lang.String"/>
+	<field name="nomeInstituicao" class="java.lang.String"/>
+	<title height="120" splitType="Prevent">
+		<element kind="rectangle" uuid="885c7233-ef21-4c62-81ce-7272139f3625" mode="Opaque" x="0" y="0" width="165" height="56" backcolor="#ECFDF5">
+			<printWhenExpression><![CDATA[$P{LOGO_DESPLUGAI} == null]]></printWhenExpression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<pen lineWidth="0.75" lineStyle="Dashed" lineColor="#CBD5E1"/>
+		</element>
+		<element kind="image" uuid="92a3d775-661a-488b-b3d8-a44aa2a87090" x="0" y="0" width="165" height="56" scaleImage="RetainShape" onErrorType="Blank" hImageAlign="Center" vImageAlign="Middle">
+			<printWhenExpression><![CDATA[$P{LOGO_DESPLUGAI} != null]]></printWhenExpression>
+			<expression><![CDATA[$P{LOGO_DESPLUGAI}]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+		</element>
+		<element kind="textField" uuid="1474b9ae-a2bb-4789-a8fe-ab194489b868" x="186" y="24" width="329" height="14" forecolor="#0F172A" fontName="SansSerif" fontSize="11.0" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" blankWhenNull="true" bold="true">
+			<expression><![CDATA[$F{nomeInstituicao} == null ? "" : $F{nomeInstituicao}]]></expression>
+		</element>
+		<element kind="line" uuid="af552981-c6df-4bf6-a67e-00b4e4f5188b" x="0" y="64" width="515" height="1" forecolor="#10B981">
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<pen lineWidth="1.5" lineColor="#10B981"/>
+		</element>
+		<element kind="staticText" uuid="f5ef8c2e-5333-43b3-a87a-0ec5fb343b7d" x="7" y="80" width="200" height="14" forecolor="#0F172A" fontName="SansSerif" fontSize="10.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" bold="true">
+			<text><![CDATA[Plano de Aula]]></text>
+		</element>
+	</title>
+	<detail>
+		<band height="71" splitType="Prevent">
+			<element kind="frame" uuid="5a3719a4-26ab-4c4b-97b2-253146ebf64b" mode="Opaque" x="0" y="0" width="515" height="59" backcolor="#FFF7ED">
+				<element kind="staticText" uuid="2ebf1de2-6b16-422f-b838-44ee0b543f1a" x="11" y="13" width="150" height="10" forecolor="#C2410C" fontName="SansSerif" fontSize="7.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" bold="true">
+					<text><![CDATA[PROFESSOR(A)]]></text>
+				</element>
+				<element kind="textField" uuid="d956e18a-3694-493c-8b90-e032f7dfd71f" x="11" y="32" width="270" height="13" forecolor="#0F172A" fontName="SansSerif" fontSize="9.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" textAdjust="StretchHeight" blankWhenNull="true" bold="true">
+					<expression><![CDATA[$F{nomeProfessor}]]></expression>
+				</element>
+				<element kind="staticText" uuid="3f854315-6842-44fd-a451-8d629fbe787a" x="285" y="13" width="100" height="10" forecolor="#C2410C" fontName="SansSerif" fontSize="7.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" bold="true">
+					<text><![CDATA[DATA]]></text>
+				</element>
+				<element kind="textField" uuid="f7b6b9c7-5e49-4bc2-bf00-ed3235e2aa63" x="285" y="32" width="100" height="13" forecolor="#0F172A" fontName="SansSerif" fontSize="9.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" textAdjust="StretchHeight" blankWhenNull="true" bold="true">
+					<expression><![CDATA[$F{dataPlano}]]></expression>
+				</element>
+				<element kind="staticText" uuid="949e0198-1259-45c5-938a-3b337379bf29" x="399" y="13" width="110" height="10" forecolor="#C2410C" fontName="SansSerif" fontSize="7.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" bold="true">
+					<text><![CDATA[CARGA HORÁRIA]]></text>
+				</element>
+				<element kind="textField" uuid="13331acd-3666-4f33-a7f0-27b859a1bc08" x="399" y="32" width="110" height="13" forecolor="#0F172A" fontName="SansSerif" fontSize="9.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" textAdjust="StretchHeight" blankWhenNull="true" bold="true">
+					<expression><![CDATA[$F{duracao}]]></expression>
+				</element>
+				<box>
+					<pen lineWidth="1.0" lineColor="#FED7AA"/>
+				</box>
+			</element>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+		<band height="71" splitType="Prevent">
+			<element kind="frame" uuid="bb1bee16-e23f-4ed6-8063-7b60e3c55eca" mode="Opaque" x="0" y="0" width="515" height="59" backcolor="#F0FDF4">
+				<element kind="staticText" uuid="58cd97c6-bc4a-47a7-9bdc-865251eb00ea" x="11" y="6" width="190" height="10" forecolor="#15803D" fontName="SansSerif" fontSize="7.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" bold="true">
+					<text><![CDATA[DISCIPLINA / COMPONENTE]]></text>
+				</element>
+				<element kind="textField" uuid="651be3f4-291b-4ba0-92fa-eeb4244b41f2" x="11" y="25" width="190" height="13" forecolor="#166534" fontName="SansSerif" fontSize="9.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" textAdjust="StretchHeight" blankWhenNull="true" bold="true">
+					<expression><![CDATA[$F{componentesCurriculares}]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<element kind="staticText" uuid="8a0a63f9-28ca-420f-a389-8ba3f55c4d98" x="210" y="6" width="140" height="10" forecolor="#15803D" fontName="SansSerif" fontSize="7.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" bold="true">
+					<text><![CDATA[TURMA / ANO]]></text>
+				</element>
+				<element kind="textField" uuid="889e95c6-3c33-4221-a9bc-66c2a5bb31c1" x="210" y="25" width="140" height="13" forecolor="#166534" fontName="SansSerif" fontSize="9.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" textAdjust="StretchHeight" blankWhenNull="true" bold="true">
+					<expression><![CDATA[$F{anosIndicados}]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<element kind="staticText" uuid="e390cdf0-9635-4f3a-97cd-aeb5262625e8" x="361" y="6" width="144" height="10" forecolor="#15803D" fontName="SansSerif" fontSize="7.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" bold="true">
+					<text><![CDATA[HABILIDADE BNCC]]></text>
+				</element>
+				<element kind="textField" uuid="1d50557c-c76c-4b03-9f24-b1c4b9b70ba3" x="361" y="25" width="144" height="13" forecolor="#166534" fontName="SansSerif" fontSize="9.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" textAdjust="StretchHeight" blankWhenNull="true" bold="true">
+					<expression><![CDATA[
+				        $F{habilidadeBncc} == null
+				        ? ""
+				        : ((java.util.List<String>) $F{habilidadeBncc})
+				            .stream()
+				            .map(h -> "• " + h)
+				            .collect(java.util.stream.Collectors.joining("\n"))
+				    ]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<box>
+					<pen lineWidth="1.0" lineColor="#BBF7D0"/>
+				</box>
+			</element>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+		<band height="68" splitType="Prevent">
+			<element kind="frame" uuid="541e5031-6f59-4bc4-9b2b-584a174373f5" mode="Opaque" x="0" y="0" width="515" height="56" backcolor="#FFFBEB">
+				<element kind="staticText" uuid="54f142dd-20c8-4179-8e0d-f535df078b68" x="13" y="13" width="300" height="12" forecolor="#B45309" fontName="SansSerif" fontSize="8.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" bold="true">
+					<text><![CDATA[TEMA / ASSUNTO DA AULA]]></text>
+				</element>
+				<element kind="textField" uuid="cd552a33-d04c-4008-b126-d5886839d067" x="13" y="32" width="490" height="16" forecolor="#1E293B" fontName="SansSerif" fontSize="9.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" textAdjust="StretchHeight" blankWhenNull="true" bold="true" hTextAlign="Justified">
+					<expression><![CDATA[$F{tituloPlano}]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<box>
+					<pen lineWidth="1.5" lineColor="#FDE68A"/>
+					<leftPen lineWidth="3.0" lineColor="#EA580C"/>
+				</box>
+			</element>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+		<band height="77" splitType="Prevent">
+			<element kind="frame" uuid="3f771b98-7a1b-44e9-9265-9a15b37eab78" mode="Opaque" x="0" y="0" width="515" height="65" backcolor="#FFFFFF">
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<element kind="staticText" uuid="cff3aa70-fbc9-40b6-af49-bb469d92a20c" x="11" y="18" width="400" height="12" forecolor="#1E3A8A" fontName="SansSerif" fontSize="8.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" bold="true">
+					<text><![CDATA[RESUMO DO PLANO]]></text>
+				</element>
+				<element kind="textField" uuid="b02d2aa5-6e84-4a2f-9e8b-ffa0d2b8c118" x="11" y="37" width="493" height="16" forecolor="#334155" fontName="SansSerif" fontSize="9.0" pdfFontName="Helvetica" pdfEncoding="Cp1252" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Justified">
+					<paragraph lineSpacing="1_1_2"/>
+					<expression><![CDATA[$F{resumoPlano}]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<box>
+					<pen lineWidth="1.0" lineColor="#CBD5E1"/>
+					<topPen lineWidth="4.0" lineColor="#1E3A8A"/>
+				</box>
+			</element>
+		</band>
+		<band height="81" splitType="Prevent">
+			<element kind="frame" uuid="e0f857b9-4278-4f68-982f-d6dfdaf28111" mode="Opaque" x="0" y="0" width="515" height="69" backcolor="#FFFFFF">
+				<element kind="staticText" uuid="0810cd85-4e60-451e-a538-cec60b1ff87f" x="11" y="15" width="400" height="12" forecolor="#047857" fontName="SansSerif" fontSize="8.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" bold="true">
+					<text><![CDATA[METODOLOGIA / DESENVOLVIMENTO]]></text>
+				</element>
+				<element kind="textField" uuid="04b1b920-ebdd-4b48-a9a6-7ff9fb9969ee" x="11" y="34" width="493" height="16" forecolor="#334155" fontName="SansSerif" fontSize="9.0" pdfFontName="Helvetica" pdfEncoding="Cp1252" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Justified">
+					<paragraph lineSpacing="1_1_2"/>
+					<expression><![CDATA[$F{metodologia}]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<box>
+					<pen lineWidth="1.0" lineColor="#CBD5E1"/>
+					<topPen lineWidth="4.0" lineColor="#10B981"/>
+				</box>
+			</element>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+		<band height="121" splitType="Prevent">
+			<element kind="frame" uuid="19be6120-ec34-459b-acd2-98d2a6f2ff8d" mode="Opaque" x="0" y="0" width="515" height="109" backcolor="#FFFFFF">
+				<element kind="staticText" uuid="eae99309-6e0e-4306-b883-cf1b845633d8" x="11" y="18" width="230" height="12" forecolor="#1E3A8A" fontName="SansSerif" fontSize="8.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" bold="true">
+					<text><![CDATA[RECURSOS E MATERIAIS]]></text>
+				</element>
+				<element kind="textField" uuid="57fd5064-5e79-4dd1-8a21-f4c53e92ab81" x="11" y="37" width="492" height="16" forecolor="#334155" fontName="SansSerif" fontSize="9.0" pdfFontName="Helvetica" pdfEncoding="Cp1252" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Justified">
+					<expression><![CDATA[$F{materiaisNecessarios} == null ? "" : "• " + $F{materiaisNecessarios}.replace("\n", "\n\n• ")]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<box>
+					<pen lineWidth="1.0" lineColor="#CBD5E1"/>
+					<topPen lineWidth="4.0" lineColor="#1E3A8A"/>
+				</box>
+			</element>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+		<band height="109">
+			<element kind="frame" uuid="45dba678-419c-41d0-a32c-3e9eeb413426" mode="Opaque" x="0" y="0" width="515" height="109" backcolor="#FFFFFF">
+				<element kind="staticText" uuid="74ca1f9c-d260-4b9b-9255-e9a59226c2fc" x="11" y="15" width="230" height="12" forecolor="#047857" fontName="SansSerif" fontSize="8.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" bold="true">
+					<text><![CDATA[CRITÉRIOS DE AVALIAÇÃO]]></text>
+				</element>
+				<element kind="textField" uuid="c158e348-c5d7-45cb-9cd3-942ec0eaddd4" x="11" y="34" width="492" height="16" forecolor="#334155" fontName="SansSerif" fontSize="9.0" pdfFontName="Helvetica" pdfEncoding="Cp1252" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Justified">
+					<paragraph lineSpacing="1_1_2"/>
+					<expression><![CDATA[$F{criteriosAvaliacao}]]></expression>
+					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				</element>
+				<box>
+					<pen lineWidth="1.0" lineColor="#CBD5E1"/>
+					<topPen lineWidth="4.0" lineColor="#10B981"/>
+				</box>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="30" splitType="Prevent">
+		<element kind="staticText" uuid="f1e2c923-e6ca-4648-86d0-e7728f673238" x="6" y="7" width="130" height="12" forecolor="#047857" fontName="SansSerif" fontSize="9.5" pdfFontName="Helvetica-Bold" pdfEncoding="Cp1252" bold="true">
+			<text><![CDATA[Gerado por desplugAI]]></text>
+		</element>
+		<element kind="textField" uuid="009e32d4-4ec5-4d1a-b4c6-00d4379b4b06" x="383" y="9" width="120" height="11" forecolor="#64748B" fontName="SansSerif" fontSize="8.0" pdfFontName="Helvetica" pdfEncoding="Cp1252" hTextAlign="Right">
+			<expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></expression>
+		</element>
+		<element kind="textField" uuid="ef0f6670-2b8d-44d7-9a18-00c9ca079338" x="503" y="9" width="12" height="11" forecolor="#64748B" fontName="SansSerif" fontSize="8.0" pdfFontName="Helvetica" pdfEncoding="Cp1252" evaluationTime="Report">
+			<expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+	</pageFooter>
+</jasperReport>
