@@ -36,45 +36,50 @@ public class CloudflareR2Service {
         this.bucket = bucket;
     }
 
-    public String armazenar(MultipartFile arquivo) {
+    public String upload(byte[] arquivo, String nomeArquivo, String contentType, String folder) {
 
-        String extensao = obterExtensao(arquivo.getOriginalFilename());
+        String extensao = obterExtensao(nomeArquivo);
 
-        String chave = "documentos/" + UUID.randomUUID() + extensao;
+        String chave = (folder != null ? folder : "documentos") + "/" + UUID.randomUUID() + extensao;
 
-        try {
-            PutObjectRequest request = PutObjectRequest.builder()
-                    .bucket(bucket)
-                    .key(chave)
-                    .contentType(arquivo.getContentType())
-                    .build();
+        PutObjectRequest request = PutObjectRequest.builder()
+                .bucket(bucket)
+                .key(chave)
+                .contentType(contentType)
+                .build();
 
-            s3Client.putObject(
-                    request,
-                    RequestBody.fromBytes(arquivo.getBytes())
-            );
+        s3Client.putObject(
+                request,
+                RequestBody.fromBytes(arquivo)
+        );
 
-            return chave;
-
-        } catch (IOException e) {
-            throw new IllegalStateException(
-                    "Não foi possível ler o arquivo para envio ao R2.", e
-            );
-        }
+        return chave;
     }
 
-    /*public String gerarUrlDownload(Arquivo arquivo, boolean inline) {
+    public String gerarUrlDownload(
+            String chave,
+            String nomeArquivo,
+            String mimeType,
+            boolean inline
+    ) {
+
+        if (chave == null || chave.isBlank()) {
+            throw new IllegalArgumentException(
+                    "A chave de armazenamento do arquivo não pode ser vazia."
+            );
+        }
+
         ContentDisposition disposition = (inline
                 ? ContentDisposition.inline()
                 : ContentDisposition.attachment())
-                .filename(arquivo.getNomeOriginal(), StandardCharsets.UTF_8)
+                .filename(nomeArquivo, StandardCharsets.UTF_8)
                 .build();
 
         GetObjectRequest getObjectRequest = GetObjectRequest.builder()
                 .bucket(bucket)
-                .key(arquivo.getChaveArmazenamento())
+                .key(chave)
                 .responseContentDisposition(disposition.toString())
-                .responseContentType(arquivo.getMimeType())
+                .responseContentType(mimeType)
                 .build();
 
         GetObjectPresignRequest presignRequest =
@@ -89,7 +94,6 @@ public class CloudflareR2Service {
         return presignedRequest.url().toString();
     }
 
-    @Override
     public void excluir(String chaveArmazenamento) {
 
         if (chaveArmazenamento == null || chaveArmazenamento.isBlank()) {
@@ -104,7 +108,7 @@ public class CloudflareR2Service {
                 .build();
 
         s3Client.deleteObject(request);
-    }*/
+    }
 
     private String obterExtensao(String nomeOriginal) {
 

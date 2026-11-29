@@ -28,7 +28,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/plano-aula")
@@ -349,14 +351,14 @@ public class PlanoAulaController {
                 .body(contextoAdaptacaoIAService.gerarAdaptacaoIA(idPlanoBase, adaptacaoPlanoInput, idUsuario));
     }
 
-    @GetMapping("/{id}/pdf")
-    public ResponseEntity<byte[]> gerarPdf(@PathVariable Long id) {
-        byte[] pdf = planoAulaService.gerarPdf(id);
+    @GetMapping("/{id}/download")
+    public ResponseEntity<Map<String, Object>> gerarDownload(@PathVariable Long id) {
+        Map<String, Object> retorno = new HashMap<>();
+        retorno.put("idPlano", id);
+        retorno.put("urlDownload", planoAulaService.gerarDownload(id));
 
         return ResponseEntity
-                .ok()
-                .contentType(MediaType.APPLICATION_PDF)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"plano-de-aula-" + id + ".pdf\"")
-                .body(pdf);
+                .status(HttpStatus.OK)
+                .body(retorno);
     }
 }

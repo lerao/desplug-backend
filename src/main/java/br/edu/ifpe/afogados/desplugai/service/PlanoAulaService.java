@@ -34,6 +34,7 @@ public class PlanoAulaService {
     private final FavoritoRepository favoritoRepository;
     private final ProfessorAfiliacaoRepository professorAfiliacaoRepository;
     private final PlanoAulaMapper planoAulaMapper;
+    private final CloudflareR2Service cloudflareR2Service;
 
 
     public PlanoAulaService(
@@ -43,7 +44,8 @@ public class PlanoAulaService {
             HabilidadePlanoRepository habilidadePlanoRepository,
             FavoritoRepository favoritoRepository,
             ProfessorAfiliacaoRepository professorAfiliacaoRepository,
-            PlanoAulaMapper planoAulaMapper
+            PlanoAulaMapper planoAulaMapper,
+            CloudflareR2Service cloudflareR2Service
     ) {
         this.planoAulaRepository = planoAulaRepository;
         this.usuarioRepository = usuarioRepository;
@@ -52,6 +54,7 @@ public class PlanoAulaService {
         this.favoritoRepository = favoritoRepository;
         this.professorAfiliacaoRepository = professorAfiliacaoRepository;
         this.planoAulaMapper = planoAulaMapper;
+        this.cloudflareR2Service = cloudflareR2Service;
     }
 
     @Transactional
@@ -185,6 +188,16 @@ public class PlanoAulaService {
         planoAulaCadastrado.setPlanoOrigem(planoOrigem);
         planoAulaCadastrado.setDataAtualizacao(Timestamp.from(Instant.now()));
 
+        String chaveArmazenamento = planoAulaCadastrado.getChaveArmazenamentoPdf();
+
+        planoAulaCadastrado.setChaveArmazenamentoPdf(null);
+
+        if(chaveArmazenamento != null) {
+            // destrói o PDF deasatualizado para gerar posteriormente o atualizado
+            cloudflareR2Service.excluir(chaveArmazenamento);
+        }
+
+
         planoAulaCadastrado = planoAulaRepository.save(planoAulaCadastrado);
         return planoAulaMapper.toDto(planoAulaCadastrado);
     }
@@ -193,7 +206,13 @@ public class PlanoAulaService {
         PlanoAula planoAulaCadastrado = planoAulaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Plano de aula não encontrado"));
 
+        String chaveArmazenamento = planoAulaCadastrado.getChaveArmazenamentoPdf();
+
         planoAulaRepository.delete(planoAulaCadastrado);
+
+        if(chaveArmazenamento != null) {
+            cloudflareR2Service.excluir(chaveArmazenamento);
+        }
 
         return new ApiResponseDTO(
                 200,
@@ -369,11 +388,39 @@ public class PlanoAulaService {
         return resultado.map(planoAulaMapper::toDto);
     }
 
-    public byte[] gerarPdf(Long idPlano) {
+    public String gerarDownload(Long idPlano) {
         PlanoAula planoAula = planoAulaRepository
                 .findById(idPlano)
                 .orElseThrow(() -> new RuntimeException("Plano de aula não encontrado com ID: " + idPlano));
 
+        String chave = null;
+
+        if(planoAula.getChaveArmazenamentoPdf() == null) {
+            byte[] pdf = gerarPdf(planoAula);
+
+            chave =  cloudflareR2Service.upload(
+                    pdf,
+                    "plano-aula.pdf",
+                    "application/pdf",
+                    "documentos"
+            );
+
+            planoAula.setChaveArmazenamentoPdf(chave);
+            planoAulaRepository.save(planoAula);
+        } else {
+            chave = planoAula.getChaveArmazenamentoPdf();
+        }
+
+        return cloudflareR2Service
+                .gerarUrlDownload(
+                        chave,
+                        "plano-aula.pdf",
+                        "application/pdf",
+                        false
+                );
+    };
+
+    private byte[] gerarPdf(PlanoAula planoAula) {
         PlanoAulaReportDTO dto = new PlanoAulaReportDTO();
 
         Optional<ProfessorAfiliacao> afiliacao = professorAfiliacaoRepository
@@ -410,8 +457,15 @@ public class PlanoAulaService {
 
             JasperReport jasperReport = JasperCompileManager.compileReport(inputStream);
 
-            // Parâmetros do relatório (pode ser usado para dados gerais como logotipo)
             Map<String, Object> parametros = new HashMap<>();
+
+            InputStream logo = getClass().getResourceAsStream("/images/logo-desplugAI.png");
+
+            if (logo == null) {
+                throw new FileNotFoundException("Logo Desplugai não encontrada.");
+            }
+
+            parametros.put("LOGO_DESPLUGAI", logo);
 
             JasperPrint jasperPrint = JasperFillManager.fillReport(
                     jasperReport,
