@@ -7,6 +7,7 @@ import br.edu.ifpe.afogados.desplugai.enums.StatusPublicacaoEnum;
 import br.edu.ifpe.afogados.desplugai.mapper.PlanoAulaMapper;
 import br.edu.ifpe.afogados.desplugai.repository.*;
 import br.edu.ifpe.afogados.desplugai.specification.PlanoAulaSpecification;
+import br.edu.ifpe.afogados.desplugai.utils.ArquivoUtils;
 import jakarta.transaction.Transactional;
 import net.sf.jasperreports.engine.*;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
@@ -16,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
@@ -58,7 +60,7 @@ public class PlanoAulaService {
     }
 
     @Transactional
-    public PlanoAulaDTO salvarPlanoAula(PlanoAulaDTO planoAulaDTO) {
+    public PlanoAulaDTO salvarPlanoAula(MultipartFile imagemCapa, PlanoAulaDTO planoAulaDTO) {
         Usuario autorPlano  = usuarioRepository
                 .findById(planoAulaDTO.getAutor().getId())
                 .orElseThrow(() -> new RuntimeException("Autor inválido. O Professor não foi encontrado."));
@@ -70,6 +72,10 @@ public class PlanoAulaService {
                     .findById(planoAulaDTO.getPlanoOrigem().getId())
                     .orElseThrow(() -> new RuntimeException("Plano de origem não encontrado."));
 
+        }
+
+        if(imagemCapa != null) {
+            ArquivoUtils.validarImagem(imagemCapa);
         }
 
         List<HabilidadeBncc> habilidadesBncc = new ArrayList<>();
@@ -85,25 +91,37 @@ public class PlanoAulaService {
             }
         });
 
-        PlanoAula planoAula = planoAulaMapper.toEntity(planoAulaDTO);
-        planoAula.setDataCriacao(Timestamp.from(Instant.now()));
-        planoAula.setStatusPublicacao(StatusPublicacaoEnum.PENDENTE_MODERACAO);
-        planoAula.setVisualizacoes(0);
-        planoAula.setAutor(autorPlano);
-        planoAula.setPlanoOrigem(planoOrigem);
 
-        PlanoAula planoAulaSalvo = planoAulaRepository.save(planoAula);
+            PlanoAula planoAula = planoAulaMapper.toEntity(planoAulaDTO);
+            planoAula.setDataCriacao(Timestamp.from(Instant.now()));
+            planoAula.setStatusPublicacao(StatusPublicacaoEnum.PENDENTE_MODERACAO);
+            planoAula.setVisualizacoes(0);
+            planoAula.setAutor(autorPlano);
+            planoAula.setPlanoOrigem(planoOrigem);
 
-        List<HabilidadePlano> habilidadesPlano = new ArrayList<>();
-        for (HabilidadeBncc habilidade : habilidadesBncc) {
-            HabilidadePlano novoItem = new HabilidadePlano();
-            novoItem.setPlano(planoAulaSalvo);
-            novoItem.setHabilidade(habilidade);
-            habilidadesPlano.add(novoItem);
+        try {
+            String chaveArmazenamentoCapa = cloudflareR2Service.upload(imagemCapa.getBytes(), imagemCapa.getOriginalFilename(), imagemCapa.getContentType(), "/imagens");
+            planoAula.setChaveArmazenamentoCapa(chaveArmazenamentoCapa);
+            String urlImagemCapa = cloudflareR2Service.gerarUrlPublica(chaveArmazenamentoCapa);
+            planoAula.setImagemCapa(urlImagemCapa);
+
+            PlanoAula planoAulaSalvo = planoAulaRepository.save(planoAula);
+
+            List<HabilidadePlano> habilidadesPlano = new ArrayList<>();
+            for (HabilidadeBncc habilidade : habilidadesBncc) {
+                HabilidadePlano novoItem = new HabilidadePlano();
+                novoItem.setPlano(planoAulaSalvo);
+                novoItem.setHabilidade(habilidade);
+                habilidadesPlano.add(novoItem);
+            }
+            habilidadePlanoRepository.saveAll(habilidadesPlano);
+            return planoAulaMapper.toDto(planoAulaSalvo);
+        } catch (Exception e) {
+            if(planoAula.getChaveArmazenamentoCapa() != null) {
+                cloudflareR2Service.excluir(planoAula.getChaveArmazenamentoCapa());
+            }
+            throw new RuntimeException("Erro ao salvar o plano de aula.");
         }
-        habilidadePlanoRepository.saveAll(habilidadesPlano);
-
-        return planoAulaMapper.toDto(planoAulaSalvo);
     }
 
     public Page<PlanoAulaDTO> listarPlanosAula(Pageable pageable) {
@@ -141,7 +159,7 @@ public class PlanoAulaService {
         return planoAulaDTO;
     }
 
-    public PlanoAulaDTO atualizarPlanoAula(Long id, PlanoAulaDTO planoAulaDTO) {
+    public PlanoAulaDTO atualizarPlanoAula(Long id, MultipartFile imagemCapa, PlanoAulaDTO planoAulaDTO) {
         PlanoAula planoAulaCadastrado = planoAulaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Plano de aula não encontrado"));
 
@@ -153,6 +171,8 @@ public class PlanoAulaService {
                     .orElseThrow(() -> new RuntimeException("Plano de origem não encontrado."));
 
         }
+
+        ArquivoUtils.validarImagem(imagemCapa);
 
         planoAulaCadastrado.getHabilidadesPlano().clear();
 
@@ -192,11 +212,30 @@ public class PlanoAulaService {
 
         planoAulaCadastrado.setChaveArmazenamentoPdf(null);
 
-        if(chaveArmazenamento != null) {
-            // destrói o PDF deasatualizado para gerar posteriormente o atualizado
-            cloudflareR2Service.excluir(chaveArmazenamento);
-        }
+        try {
+            if(chaveArmazenamento != null) {
+                // destrói o PDF deasatualizado para gerar posteriormente o atualizado
+                cloudflareR2Service.excluir(chaveArmazenamento);
+            }
 
+            // se houver imagem de capa, exclui a antiga para substituir
+            if(planoAulaCadastrado.getChaveArmazenamentoCapa() != null) {
+                cloudflareR2Service.excluir(planoAulaCadastrado.getChaveArmazenamentoCapa());
+            }
+
+            String chaveArmazenamentoCapa = cloudflareR2Service.upload(imagemCapa.getBytes(), imagemCapa.getOriginalFilename(), imagemCapa.getContentType(), "/imagens");
+            planoAulaCadastrado.setChaveArmazenamentoCapa(chaveArmazenamentoCapa);
+            String urlImagemCapa = cloudflareR2Service.gerarUrlPublica(chaveArmazenamentoCapa);
+            planoAulaCadastrado.setImagemCapa(urlImagemCapa);
+
+        } catch (Exception e) {
+            // se houver erro de salvamento, exclui a imagem
+            if(planoAulaCadastrado.getChaveArmazenamentoCapa() != null) {
+                cloudflareR2Service.excluir(planoAulaCadastrado.getChaveArmazenamentoCapa());
+            }
+
+            throw new RuntimeException("Erro ao atualizar plano de aula.");
+        }
 
         planoAulaCadastrado = planoAulaRepository.save(planoAulaCadastrado);
         return planoAulaMapper.toDto(planoAulaCadastrado);

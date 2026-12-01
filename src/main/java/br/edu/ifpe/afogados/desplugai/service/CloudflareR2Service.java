@@ -25,15 +25,18 @@ public class CloudflareR2Service {
     private final S3Client s3Client;
     private final S3Presigner s3Presigner;
     private final String bucket;
+    private final String publicUrl;
 
     public CloudflareR2Service(
             S3Client s3Client,
             S3Presigner s3Presigner,
-            @Value("${cloudflare.r2.bucket}") String bucket
+            @Value("${cloudflare.r2.bucket}") String bucket,
+            @Value("${cloudflare.r2.public-url}") String publicUrl
     ) {
         this.s3Client = s3Client;
         this.s3Presigner = s3Presigner;
         this.bucket = bucket;
+        this.publicUrl = publicUrl.replaceAll("/+$", "");
     }
 
     public String upload(byte[] arquivo, String nomeArquivo, String contentType, String folder) {
@@ -92,6 +95,16 @@ public class CloudflareR2Service {
                 s3Presigner.presignGetObject(presignRequest);
 
         return presignedRequest.url().toString();
+    }
+    public String gerarUrlPublica(String chave) {
+
+        if (chave == null || chave.isBlank()) {
+            throw new IllegalArgumentException(
+                    "A chave de armazenamento não pode ser vazia."
+            );
+        }
+
+        return publicUrl + "/" + chave;
     }
 
     public void excluir(String chaveArmazenamento) {
