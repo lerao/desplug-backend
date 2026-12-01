@@ -27,6 +27,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.HashMap;
 import java.util.List;
@@ -69,19 +70,23 @@ public class PlanoAulaController {
             )
     })
     public ResponseEntity<PlanoAulaDTO> salvarPlanoAula(
-            @io.swagger.v3.oas.annotations.parameters.RequestBody(
-                    description = "Dados do plano de aula que será criado.",
-                    required = true,
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = PlanoAulaDTO.class)
-                    )
+            @Parameter(
+                    description = "Imagem de capa do plano de aula. Parâmetro opcional.",
+                    schema = @Schema(type = "string", format = "binary")
             )
-            @RequestBody @Valid PlanoAulaDTO dto
+            @RequestPart(value = "imagemCapa", required = false)
+            MultipartFile imagemCapa,
+
+            @Parameter(
+                    description = "Dados do plano de aula.",
+                    required = true
+            )
+            @RequestPart(value = "dto")
+            @Valid PlanoAulaDTO dto
     ) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(planoAulaService.salvarPlanoAula(dto));
+                .body(planoAulaService.salvarPlanoAula(imagemCapa, dto));
     }
 
     @GetMapping
@@ -174,19 +179,23 @@ public class PlanoAulaController {
             )
             @PathVariable Long id,
 
-            @io.swagger.v3.oas.annotations.parameters.RequestBody(
-                    description = "Dados atualizados do plano de aula.",
-                    required = true,
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = PlanoAulaDTO.class)
-                    )
+            @Parameter(
+                    description = "Imagem de capa do plano de aula. Parâmetro opcional.",
+                    schema = @Schema(type = "string", format = "binary")
             )
-            @RequestBody @Valid PlanoAulaDTO dto
+            @RequestPart(value = "imagemCapa", required = false)
+            MultipartFile imagemCapa,
+
+            @Parameter(
+                    description = "Dados do plano de aula.",
+                    required = true
+            )
+            @RequestPart(value = "dto")
+            @Valid PlanoAulaDTO dto
     ) {
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(planoAulaService.atualizarPlanoAula(id, dto));
+                .body(planoAulaService.atualizarPlanoAula(id, imagemCapa, dto));
     }
 
     @DeleteMapping("/{id}")

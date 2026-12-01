@@ -77,6 +77,8 @@ public class PlanoAulaDTO {
 
     private String imagemCapa;
 
+    private String chaveArmazenamentoCapa;
+
     private StatusPublicacaoEnum statusPublicacao;
 
     @NotNull(message = "O autor do plano de aula é de preenchimento obrigatório.")
