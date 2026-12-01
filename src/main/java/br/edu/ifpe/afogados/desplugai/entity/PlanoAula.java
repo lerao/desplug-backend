@@ -54,8 +54,11 @@ public class PlanoAula {
     @OneToMany(mappedBy = "plano", orphanRemoval = true)
     private List<HabilidadePlano> habilidadesPlano;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String imagemCapa;
+
+    @Column(nullable = true)
+    private String chaveArmazenamentoCapa;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
