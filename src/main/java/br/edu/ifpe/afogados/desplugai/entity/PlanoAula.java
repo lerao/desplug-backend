@@ -6,6 +6,7 @@ import br.edu.ifpe.afogados.desplugai.enums.TipoAtividadeEnum;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Formula;
 
 import java.sql.Timestamp;
 import java.util.List;
@@ -90,4 +91,10 @@ public class PlanoAula {
     @Column(nullable = true)
     private String chaveArmazenamentoPdf;
 
+    @Formula("""
+            (SELECT COUNT(*)
+            FROM plano_aula p
+            WHERE p.id_plano_origem = id)
+    """)
+    private Long totalAdaptacoes = 0L;
 }

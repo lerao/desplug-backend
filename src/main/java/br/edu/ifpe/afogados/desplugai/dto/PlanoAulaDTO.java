@@ -99,4 +99,6 @@ public class PlanoAulaDTO {
     private Timestamp dataAtualizacao;
 
     private Long totalFavoritos = 0L;
+
+    private Long totalAdaptacoes = 0L;
 }
